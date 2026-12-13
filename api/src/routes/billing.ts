@@ -17,8 +17,9 @@ import { higherTier, type User } from '../services/accounts.js';
 import type { Billing } from '../billing/revenuecat.js';
 import { notifyUser, tierMessage } from '../push/notify.js';
 import { disabledPusher } from '../push/pusher.js';
+import { defaultLimits, type Limits } from '../services/quota.js';
 
-export type BillingDeps = AccountDeps & { billing: Billing; webhookAuth: string };
+export type BillingDeps = AccountDeps & { billing: Billing; webhookAuth: string; limits?: Limits };
 
 const sameSecret = (a: string, b: string) => {
   const x = Buffer.from(a);
@@ -28,6 +29,7 @@ const sameSecret = (a: string, b: string) => {
 
 export const billingRoutes: FastifyPluginAsync<BillingDeps> = async (app, deps) => {
   const pusher = deps.pusher ?? disabledPusher;
+  const limits = deps.limits ?? defaultLimits;
 
   /** Re-reads [user]'s store plan and applies it; tells them if their plan changed. */
   const apply = async (user: User, log: { warn: (o: object, m: string) => void }) => {
@@ -36,7 +38,7 @@ export const billingRoutes: FastifyPluginAsync<BillingDeps> = async (app, deps) 
     if (storeTier === user.storeTier && tier === user.tier) return user;
     const after = (await deps.store.updateUser(user.uid, { storeTier, tier, updatedAt: Date.now() })) ?? user;
     if (after.tier !== user.tier) {
-      void notifyUser(deps.store, pusher, after.uid, tierMessage(after.tier)).catch((err: unknown) => log.warn({ err }, 'plan push failed'));
+      void notifyUser(deps.store, pusher, after.uid, tierMessage(after.tier, limits)).catch((err: unknown) => log.warn({ err }, 'plan push failed'));
     }
     return after;
   };

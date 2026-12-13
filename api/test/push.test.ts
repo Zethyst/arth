@@ -125,7 +125,12 @@ describe('triggers', () => {
     assert.equal(reviewMessage(1, null)('en').body, '1 card is ready.');
     assert.match(reviewMessage(3, 'Godan')('hi').body, /3 कार्ड/);
     assert.equal(tierMessage('pro')('en').title, 'You’re on Pro now ✨');
-    assert.match(tierMessage('super')('hi').body, /असीमित/);
+    // What the plan actually gives, so the welcome can't promise more than
+    // the gate allows: the push lands seconds after the purchase.
+    assert.equal(tierMessage('pro')('en').body, '500 AI answers a month, and no ads.');
+    assert.match(tierMessage('super')('hi').body, /हर महीने 5,000 AI जवाब/);
+    assert.equal(tierMessage('pro', { free: 100, proMonthly: 750 })('en').body, '750 AI answers a month, and no ads.');
+    assert.match(tierMessage('super', { free: 100, proMonthly: 500 })('hi').body, /असीमित/);
   });
 
   test('low-AI warning skips Super and repeats per Pro month', async () => {

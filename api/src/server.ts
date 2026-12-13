@@ -15,6 +15,7 @@ import { disabledBilling, revenueCatBilling } from './billing/revenuecat.js';
 import { admobNetwork, disabledAds, disabledPurchaseMetrics, revenueCatMetrics } from './billing/income.js';
 import { firebaseLoginRemover } from './auth/verifier.js';
 import { mongoSeedSource } from './routes/seed.js';
+import { limitsFrom } from './services/quota.js';
 import { SeedFileCache } from './services/seed-file.js';
 
 const config = loadConfig();
@@ -66,14 +67,7 @@ const app = buildApp({
   enforceQuota: config.FIREBASE_PROJECT_ID !== '',
   community: mongoCommunityStore,
   coupons: mongoCouponStore,
-  limits: {
-    free: config.AI_FREE_LIMIT,
-    proMonthly: config.AI_PRO_MONTHLY,
-    superMonthly: config.AI_SUPER_MONTHLY,
-    freeAccountsPerDevice: config.AI_FREE_ACCOUNTS_PER_DEVICE,
-    adBonus: config.AI_AD_BONUS,
-    adBonusPerDay: config.AI_AD_BONUS_PER_DAY,
-  },
+  limits: limitsFrom(config),
 });
 
 try {

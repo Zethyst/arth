@@ -241,7 +241,7 @@ export function buildApp(opts: AppOptions): FastifyInstance {
         await accountScope.register(communityRoutes, { ...accounts, community });
         await accountScope.register(adminRoutes, { ...accounts, community, limits: limitsAi, income: opts.income ?? noIncome });
         await accountScope.register(accountDeleteRoutes, { ...accounts, community, removeLogin: opts.removeLogin });
-        await accountScope.register(billingRoutes, { ...accounts, ...(opts.billing ?? { billing: disabledBilling, webhookAuth: '' }) });
+        await accountScope.register(billingRoutes, { ...accounts, limits: limitsAi, ...(opts.billing ?? { billing: disabledBilling, webhookAuth: '' }) });
         await accountScope.register(couponRoutes, { ...accounts, coupons: opts.coupons ?? memoryCouponStore() });
       });
     },

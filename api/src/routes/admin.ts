@@ -130,7 +130,7 @@ export const adminRoutes: FastifyPluginAsync<AdminDeps> = async (app, deps) => {
       }
       if (req.body.banned !== undefined) set.banned = req.body.banned;
       const after = (await deps.store.updateUser(req.params.uid, set))!;
-      if (after.tier !== before.tier) void notifyUser(deps.store, pusher, after.uid, tierMessage(after.tier)).catch(() => {});
+      if (after.tier !== before.tier) void notifyUser(deps.store, pusher, after.uid, tierMessage(after.tier, limits)).catch(() => {});
       return ok(userView(after, limits));
     },
   );

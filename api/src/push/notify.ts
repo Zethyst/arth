@@ -9,7 +9,7 @@
  * Plus a test push a signed-in reader can send themselves.
  */
 import type { AccountStore, Lang, Tier, User } from '../services/accounts.js';
-import { allowanceOf, monthOf, type Limits } from '../services/quota.js';
+import { allowanceFor, allowanceOf, defaultLimits, monthOf, type Limits } from '../services/quota.js';
 import type { PushMessage, Pusher } from './pusher.js';
 
 export type Localized = (lang: Lang) => PushMessage;
@@ -47,7 +47,7 @@ export function reviewMessage(total: number, topBook: string | null): Localized 
   };
 }
 
-export function tierMessage(tier: Tier): Localized {
+export function tierMessage(tier: Tier, limits: Limits = defaultLimits): Localized {
   return (lang) => {
     if (tier === 'free') {
       return lang === 'hi'
@@ -55,8 +55,12 @@ export function tierMessage(tier: Tier): Localized {
         : { title: 'Your plan changed', body: 'You’re on the Free plan now.', route: '/plans', tag: 'plan' };
     }
     const name = tier === 'pro' ? 'Pro' : 'Super';
-    const hi = tier === 'pro' ? 'हर महीने 1,000 AI जवाब, बिना विज्ञापन।' : 'असीमित AI जवाब, बिना विज्ञापन।';
-    const en = tier === 'pro' ? '1,000 AI answers a month, and no ads.' : 'Unlimited AI answers, and no ads.';
+    // The number a reader is about to be held to, not one written here: this
+    // arrives seconds after they paid, so it must match what the gate gives.
+    const a = allowanceFor(tier, limits);
+    const n = a.period === 'month' ? a.max.toLocaleString('en-IN') : null;
+    const hi = n === null ? 'असीमित AI जवाब, बिना विज्ञापन।' : `हर महीने ${n} AI जवाब, बिना विज्ञापन।`;
+    const en = n === null ? 'Unlimited AI answers, and no ads.' : `${n} AI answers a month, and no ads.`;
     return lang === 'hi'
       ? { title: `आप अब ${name} पर हैं ✨`, body: hi, route: '/plans', tag: 'plan' }
       : { title: `You’re on ${name} now ✨`, body: en, route: '/plans', tag: 'plan' };

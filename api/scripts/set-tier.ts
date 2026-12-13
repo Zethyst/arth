@@ -17,6 +17,7 @@ import { fcmPusher } from '../src/push/pusher.js';
 import { notifyUser, tierMessage } from '../src/push/notify.js';
 import { mongoAccountStore } from '../src/services/mongo-accounts.js';
 import { higherTier, type Tier } from '../src/services/accounts.js';
+import { limitsFrom } from '../src/services/quota.js';
 
 const [who, tier, ...flags] = process.argv.slice(2);
 if (!who || !['free', 'pro', 'super'].includes(tier ?? '')) {
@@ -46,7 +47,7 @@ try {
     const account = parseServiceAccount(config.FIREBASE_SERVICE_ACCOUNT);
     if (!flags.includes('--quiet') && account && config.FIREBASE_PROJECT_ID && before?.tier !== user.tier) {
       const pusher = fcmPusher(firebaseApp(config.FIREBASE_PROJECT_ID, account));
-      const sent = await notifyUser(mongoAccountStore, pusher, user._id, tierMessage(user.tier as Tier));
+      const sent = await notifyUser(mongoAccountStore, pusher, user._id, tierMessage(user.tier as Tier, limitsFrom(config)));
       console.log(`notified ${sent} device(s)`);
     }
   }

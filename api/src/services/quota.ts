@@ -11,6 +11,7 @@
  * A use is reserved atomically before the work and refunded if the answer
  * didn't need AI after all (single-sense words) or failed.
  */
+import type { Config } from '../config.js';
 import type { Tier, User } from './accounts.js';
 
 /**
@@ -36,6 +37,16 @@ export const defaultLimits: Limits = {
   adBonus: 3,
   adBonusPerDay: 5,
 };
+
+/** The configured allowances, in the shape every quota function wants. */
+export const limitsFrom = (c: Config): Limits => ({
+  free: c.AI_FREE_LIMIT,
+  proMonthly: c.AI_PRO_MONTHLY,
+  superMonthly: c.AI_SUPER_MONTHLY,
+  freeAccountsPerDevice: c.AI_FREE_ACCOUNTS_PER_DEVICE,
+  adBonus: c.AI_AD_BONUS,
+  adBonusPerDay: c.AI_AD_BONUS_PER_DAY,
+});
 
 /** How a tier is limited: a lifetime cap, a monthly cap, or none. */
 export type Allowance = { period: 'lifetime'; max: number } | { period: 'month'; max: number } | { period: 'none' };
