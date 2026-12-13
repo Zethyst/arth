@@ -63,9 +63,11 @@ try {
   let sent = 0;
   for (const tier of ['pro', 'super'] as const) {
     const withDevices = await mongoAccountStore.usersWithDevices(tier);
-    // Who paid for this plan, as opposed to being granted it.
+    // Who paid for this plan, as opposed to being granted it. Named plans,
+    // not `$ne: 'free'`: that also matches the accounts old enough to have no
+    // storeTier field, and counted them as subscribers.
     const paid = new Set(
-      (await UserModel.find({ _id: { $in: withDevices }, storeTier: { $ne: 'free' } }, { _id: 1 }).lean()).map((d) => d._id as string),
+      (await UserModel.find({ _id: { $in: withDevices }, storeTier: { $in: ['pro', 'super'] } }, { _id: 1 }).lean()).map((d) => d._id as string),
     );
     const uids = payingOnly ? withDevices.filter((u) => paid.has(u)) : withDevices;
     console.log(`${tier}: ${withDevices.length} reader(s) with a phone signed in — ${paid.size} paid, ${withDevices.length - paid.size} granted`);
